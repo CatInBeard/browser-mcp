@@ -1,0 +1,27 @@
+services:
+
+  # Create browser mcp serivce
+  browser-mcp:
+    image: catinbeard/browser-mcp:latest
+    ports:
+      - "8000:8000"
+  # Create container with tasks
+  automation:
+    build: .
+    depends_on:
+      - browser-mcp
+    # Add folder with files to container
+    volumes:
+      - ./task:/task
+    # Need if you use lmstudio on host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - PROMPT_FILE=/task/prompt.txt # Path to prompt template
+      - INPUT_FILE=/task/data.csv # Path to variables for template
+      - OUTPUT_FILE=/task/result.csv # Path to tesult file
+      - API_URL=http://host.docker.internal:1234 # Real localhost inside docker container
+      - MODEL_NAME=qwen/qwen3-vl-8b # Your lmstudio model
+      - API_KEY=YOUR_LMSTUDIO_API_TOKEN # Lmstudio require auth for external plugin usage
+      - INITIAL_DELAY=20 # Browser need time to start
+      - TASK_TIMEOUT=6000 # Limit task time execution

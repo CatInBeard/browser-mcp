@@ -1,0 +1,1 @@
+Get weather for {city} for {time}, return only temperature in celsius, if you can't complete this task, answer only error
