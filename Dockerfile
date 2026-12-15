@@ -7,9 +7,9 @@ RUN apt-get update && apt-get install -y \
     gnupg \
     xvfb \
     unzip \
+    libatomic1 \
     && apt-get clean
 
-ENV DISPLAY=:99
 
 RUN mkdir -p /app/external/ublock_lite
 RUN wget -O /tmp/uBlock.zip https://github.com/gorhill/uBlock/releases/download/1.62.0/uBlock0_1.62.0.chromium.zip && \
@@ -23,11 +23,10 @@ RUN chmod a+r -R /app/external
 COPY src/requirements.txt requirements.txt
 
 RUN pip install --no-cache-dir -r requirements.txt
-RUN playwright install-deps chromium
-RUN playwright install chromium
+RUN python -m playwright install --with-deps chromium
 
 COPY ./src .
 
 EXPOSE 8000
 
-CMD ["bash", "-c", "Xvfb :99 -screen 0 1024x768x24 & sleep 2 && python server.py"]
+CMD xvfb-run -a -s "-screen 0 1024x768x24" python server.py
